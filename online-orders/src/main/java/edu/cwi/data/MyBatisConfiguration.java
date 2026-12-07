@@ -26,6 +26,9 @@ public class MyBatisConfiguration {
     Environment environment = new Environment("development", transactionFactory, dataSource);
 
     Configuration configuration = new Configuration(environment);
+    configuration.addMapper(UserMapper.class);
+    configuration.addMapper(OrderMapper.class);
+    configuration.addMapper(OrderItemMapper.class);
     configuration.setMapUnderscoreToCamelCase(true);
     sqlSessionFactory = new SqlSessionFactoryBuilder().build(configuration);
   }
