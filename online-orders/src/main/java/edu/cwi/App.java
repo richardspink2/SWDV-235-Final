@@ -14,6 +14,7 @@ public class App {
               config.staticFiles.add("/public", Location.CLASSPATH);
               config.fileRenderer(new JavalinJte());
               config.routes.post("/register", usersController::create);
+              config.routes.post("/login", usersController::authenticateUser);
             })
         .start(7070);
   }
