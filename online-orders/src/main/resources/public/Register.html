@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Online Orders</title>
+</head>
+<body>
+    <h1>Create an Account</h1>
+
+    <form id="registerForm" action="/register" method="POST">
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="text" name="firstName" placeholder="First name" required>
+        <input type="text" name="lastName" placeholder="Last name" required>
+        <button type="submit">Register</button>
+    </form>
+    <script>
+    const form = document.getElementById("registerForm");
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const user = {
+            username: form.elements["username"].value,
+            password: form.elements["password"].value,
+            email: form.elements["email"].value,
+            firstName: form.elements["firstName"].value,
+            lastName: form.elements["lastName"].value
+        };
+
+        try {
+            const response = await fetch("/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(user)
+            });
+
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                alert("Registration failed. Please check your details.");
+            }
+        } catch (error) {
+            alert("Could not reach the server. Please try again.");
+        }
+    });
+</script>
+</body>
+</html>

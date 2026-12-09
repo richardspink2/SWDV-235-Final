@@ -8,10 +8,12 @@ public class App {
 
   public static void main(String[] args) {
 
+    UsersController usersController = new UsersController();
     Javalin.create(
             config -> {
               config.staticFiles.add("/public", Location.CLASSPATH);
               config.fileRenderer(new JavalinJte());
+              config.routes.post("/register", usersController::create);
             })
         .start(7070);
   }
