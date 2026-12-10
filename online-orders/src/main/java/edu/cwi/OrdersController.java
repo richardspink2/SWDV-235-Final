@@ -76,6 +76,7 @@ public class OrdersController {
 
       OrderItemMapper itemMapper = session.getMapper(OrderItemMapper.class);
       itemMapper.insert(item);
+      saveOrderTotal(session, item.getOrderId());
       session.commit();
 
       ctx.redirect("/orders/" + item.getOrderId());
@@ -103,6 +104,7 @@ public class OrdersController {
       getOwnedOrder(session, item.getOrderId(), userId);
 
       itemMapper.delete(itemId);
+      saveOrderTotal(session, item.getOrderId());
       session.commit();
 
       ctx.status(204);
@@ -163,5 +165,27 @@ public class OrdersController {
     item.setTotal(item.getItemPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
 
     return item;
+  }
+
+  private BigDecimal orderTotal(List<OrderItem> items) {
+    BigDecimal total = BigDecimal.ZERO;
+
+    for (OrderItem item : items) {
+      total = total.add(item.getTotal());
+    }
+
+    return total;
+  }
+
+  private void saveOrderTotal(SqlSession session, int orderId) {
+    OrderItemMapper itemMapper = session.getMapper(OrderItemMapper.class);
+    BigDecimal total = orderTotal(itemMapper.getByOrderId(orderId));
+
+    Order order = new Order();
+    order.setId(orderId);
+    order.setTotalAmount(total);
+
+    OrderMapper orderMapper = session.getMapper(OrderMapper.class);
+    orderMapper.updateTotal(order);
   }
 }

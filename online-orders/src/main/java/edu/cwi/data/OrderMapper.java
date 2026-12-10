@@ -18,4 +18,7 @@ public interface OrderMapper {
   @Insert("INSERT INTO orders (user_id, total_amount) VALUES (#{userId}, #{totalAmount})")
   @Options(useGeneratedKeys = true, keyProperty = "id")
   int insert(Order order);
+
+  @Update("UPDATE orders SET total_amount = #{totalAmount} WHERE order_id = #{id}")
+  int updateTotal(Order order);
 }
