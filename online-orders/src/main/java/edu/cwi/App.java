@@ -46,6 +46,12 @@ public class App {
                       post(ordersController::create);
                       get("/{id}", ordersController::showOrder);
                     });
+                path(
+                    "/order/items",
+                    List.of(AppRole.CUSTOMER, AppRole.ADMIN),
+                    () -> {
+                      post(ordersController::createItem);
+                    });
               });
             })
         .start(7070);

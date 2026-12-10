@@ -63,6 +63,25 @@ public class OrdersController {
     }
   }
 
+  public void createItem(Context ctx) {
+    int userId = getUserId(ctx);
+    OrderItem item = readOrderItem(ctx);
+
+    if (item == null) {
+      return;
+    }
+
+    try (SqlSession session = MyBatisConfiguration.getSqlSessionFactory().openSession()) {
+      getOwnedOrder(session, item.getOrderId(), userId);
+
+      OrderItemMapper itemMapper = session.getMapper(OrderItemMapper.class);
+      itemMapper.insert(item);
+      session.commit();
+
+      ctx.redirect("/orders/" + item.getOrderId());
+    }
+  }
+
   private int getUserId(Context ctx) {
     Object userId = ctx.cookieStore().get("user-id");
 
@@ -82,5 +101,40 @@ public class OrdersController {
     }
 
     return order;
+  }
+
+  private OrderItem readOrderItem(Context ctx) {
+    String name = ctx.formParam("itemName");
+    String priceText = ctx.formParam("itemPrice");
+
+    if (name == null || name.isBlank() || priceText == null) {
+      ctx.status(400).result("Enter an item name and price.");
+      return null;
+    }
+
+    OrderItem item = new OrderItem();
+
+    try {
+      item.setOrderId(Integer.parseInt(ctx.formParam("orderId")));
+      item.setItemPrice(new BigDecimal(priceText));
+      item.setQuantity(Integer.parseInt(ctx.formParam("quantity")));
+    } catch (IllegalArgumentException ex) {
+      ctx.status(400).result("Enter a valid order, price, and whole-number quantity.");
+      return null;
+    }
+
+    if (item.getItemPrice().compareTo(BigDecimal.ZERO) <= 0
+        || item.getItemPrice().scale() > 2
+        || item.getQuantity() <= 0) {
+      ctx.status(400)
+          .result("Use a positive price with at most two decimal places and a positive quantity.");
+      return null;
+    }
+
+    item.setItemName(name.trim());
+    item.setItemDescription(ctx.formParam("itemDescription"));
+    item.setTotal(item.getItemPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+
+    return item;
   }
 }

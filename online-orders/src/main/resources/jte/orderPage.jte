@@ -42,6 +42,35 @@
         @endfor
     </tbody>
 </table>
+<h2>Add Item</h2>
+
+<form method="post" action="/order/items">
+    <input type="hidden" name="orderId" value="${order.getId()}">
+
+    <p>
+        <label for="itemName">Item name</label>
+        <input type="text" id="itemName" name="itemName" required>
+    </p>
+
+    <p>
+        <label for="itemDescription">Description</label>
+        <input type="text" id="itemDescription" name="itemDescription">
+    </p>
+
+    <p>
+        <label for="itemPrice">Price</label>
+        <input type="number" id="itemPrice" name="itemPrice"
+               min="0.01" step="0.01" required>
+    </p>
+
+    <p>
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity"
+               min="1" step="1" value="1" required>
+    </p>
+
+    <button type="submit">Add Item</button>
+</form>
 
         <a href="/orders">Back to orders</a>
     `
