@@ -51,6 +51,7 @@ public class App {
                     List.of(AppRole.CUSTOMER, AppRole.ADMIN),
                     () -> {
                       post(ordersController::createItem);
+                      delete("/{id}", ordersController::deleteItem);
                     });
               });
             })

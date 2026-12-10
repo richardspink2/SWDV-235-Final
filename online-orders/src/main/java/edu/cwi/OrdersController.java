@@ -82,6 +82,33 @@ public class OrdersController {
     }
   }
 
+  public void deleteItem(Context ctx) {
+    int userId = getUserId(ctx);
+    int itemId;
+
+    try {
+      itemId = Integer.parseInt(ctx.pathParam("id"));
+    } catch (NumberFormatException ex) {
+      throw new NotFoundResponse("Item not found");
+    }
+
+    try (SqlSession session = MyBatisConfiguration.getSqlSessionFactory().openSession()) {
+      OrderItemMapper itemMapper = session.getMapper(OrderItemMapper.class);
+      OrderItem item = itemMapper.getById(itemId);
+
+      if (item == null) {
+        throw new NotFoundResponse("Item not found");
+      }
+
+      getOwnedOrder(session, item.getOrderId(), userId);
+
+      itemMapper.delete(itemId);
+      session.commit();
+
+      ctx.status(204);
+    }
+  }
+
   private int getUserId(Context ctx) {
     Object userId = ctx.cookieStore().get("user-id");
 
